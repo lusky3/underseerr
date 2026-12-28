@@ -28,6 +28,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  id-token: write # Exchanged for a short-lived SonarQube Cloud token
 
 jobs:
   sonarqube:
@@ -75,8 +76,10 @@ jobs:
              echo '{ "project_info": {"project_number": "000000000000" }, "client": [{ "client_info": { "android_client_info": { "package_name": "app.lusk.underseerr" } } }] }' > androidApp/src/release/google-services.json
           fi
       
+      - name: Authenticate to SonarQube Cloud (OIDC)
+        uses: SonarSource/sonarqube-auth-action@v1
+      
       - name: Build and analyze
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           CLOUDFLARE_WORKER_ENDPOINT_STAGING: ${{ secrets.CLOUDFLARE_WORKER_ENDPOINT_STAGING }}
         run: ./gradlew :androidApp:assembleDebug :composeApp:compileAndroidMain sonar --info
